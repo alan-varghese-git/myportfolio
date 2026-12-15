@@ -63,8 +63,8 @@ export const PROFILE = {
   aboutHeadline: 'BTech CSE student, Kerala.',
   aboutBio:
     'Studying at Vidya Academy. I build with Python, Java and C++, and I like problems that end up as something you can run.',
-  portraitUrl: '/assets/alan-portrait.jpg',
-  logoUrl: '/assets/aistudio/image_94276174.png',
+  portraitUrl: `${import.meta.env.BASE_URL}assets/alan-portrait.jpg`,
+  logoUrl: `${import.meta.env.BASE_URL}assets/aistudio/image_94276174.png`,
 };
 
 export const SCENES: SceneConfig[] = [

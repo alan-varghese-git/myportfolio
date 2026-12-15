@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const CURSOR_SRC = '/assets/aistudio/image_304fa76d.png';
+const CURSOR_SRC = `${import.meta.env.BASE_URL}assets/aistudio/image_304fa76d.png`;
 const DISPLAY_HEIGHT = 21;
 const RENDER_SCALE = 4;
 
