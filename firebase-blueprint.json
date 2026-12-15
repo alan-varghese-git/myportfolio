@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Public portfolio profile, publication metadata, and social URLs managed by the portfolio admin.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Portfolio owner full name."
+        },
+        "shortTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Short subtitle shown on hero and header."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Geographic location shown in top-right chrome."
+        },
+        "institution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "University or institution name."
+        },
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Public contact email displayed on the portfolio and CV."
+        },
+        "aboutHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "About section headline."
+        },
+        "aboutBio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "About section biography paragraph."
+        },
+        "publicationTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Title of the featured publication."
+        },
+        "publicationCredit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Author and co-developer credit line."
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^($|https?://.{1,290})$",
+          "description": "Optional public LinkedIn profile URL."
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^($|https?://.{1,290})$",
+          "description": "Optional public GitHub profile URL."
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^($|https?://.{1,290})$",
+          "description": "Optional public Instagram profile URL."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who last updated this document."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "name",
+        "shortTitle",
+        "location",
+        "institution",
+        "contactEmail",
+        "aboutHeadline",
+        "aboutBio",
+        "publicationTitle",
+        "publicationCredit",
+        "linkedinUrl",
+        "githubUrl",
+        "instagramUrl",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project entry rendered in the Work sections and CV.",
+      "type": "object",
+      "properties": {
+        "navLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Short label shown in the left navigation rail."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Full project heading."
+        },
+        "meta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Uppercase category label under the project heading."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display order index (0..50)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the project is publicly visible."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who last updated this project."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "navLabel",
+        "title",
+        "meta",
+        "order",
+        "published",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Portfolio experience, internship, workshop, or certification entry.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Role, internship, or certification title."
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Organization or event description."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display order index (0..100)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the experience is publicly visible."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who last updated this entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "title",
+        "organization",
+        "order",
+        "published",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized admin user record stored in the admins RBAC collection.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "RBAC role identifier."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when granted."
+        }
+      },
+      "required": ["role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Singleton public portfolio profile and social links document (docId must be 'main')."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio project entries displayed in the Work sections and CV."
+    },
+    "/experiences/{experienceId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Portfolio experience and certification entries."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Trusted admin UID registry controlling write access for the portfolio admin panel."
+    }
+  }
+}

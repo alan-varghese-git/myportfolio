@@ -1,0 +1,307 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Global Hardened Helpers ----------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'alanvarghese2023@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidOptionalUrl(val) {
+      return val is string && val.size() <= 300 && val.matches('^($|https?://.{1,290})$');
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 3 && val.size() <= 120 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // ---------- Entity Validation Blueprints ----------
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'name',
+          'shortTitle',
+          'location',
+          'institution',
+          'contactEmail',
+          'aboutHeadline',
+          'aboutBio',
+          'publicationTitle',
+          'publicationCredit',
+          'linkedinUrl',
+          'githubUrl',
+          'instagramUrl',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'shortTitle',
+          'location',
+          'institution',
+          'contactEmail',
+          'aboutHeadline',
+          'aboutBio',
+          'publicationTitle',
+          'publicationCredit',
+          'linkedinUrl',
+          'githubUrl',
+          'instagramUrl',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.shortTitle is string && data.shortTitle.size() >= 1 && data.shortTitle.size() <= 100 &&
+        data.location is string && data.location.size() >= 1 && data.location.size() <= 80 &&
+        data.institution is string && data.institution.size() >= 1 && data.institution.size() <= 120 &&
+        isValidEmail(data.contactEmail) &&
+        data.aboutHeadline is string && data.aboutHeadline.size() >= 1 && data.aboutHeadline.size() <= 120 &&
+        data.aboutBio is string && data.aboutBio.size() >= 1 && data.aboutBio.size() <= 600 &&
+        data.publicationTitle is string && data.publicationTitle.size() >= 1 && data.publicationTitle.size() <= 200 &&
+        data.publicationCredit is string && data.publicationCredit.size() >= 1 && data.publicationCredit.size() <= 240 &&
+        isValidOptionalUrl(data.linkedinUrl) &&
+        isValidOptionalUrl(data.githubUrl) &&
+        isValidOptionalUrl(data.instagramUrl) &&
+        isValidId(data.updatedBy) && data.updatedBy == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'navLabel',
+          'title',
+          'meta',
+          'order',
+          'published',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'navLabel',
+          'title',
+          'meta',
+          'order',
+          'published',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.navLabel is string && data.navLabel.size() >= 1 && data.navLabel.size() <= 40 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.meta is string && data.meta.size() >= 1 && data.meta.size() <= 60 &&
+        data.order is int && data.order >= 0 && data.order <= 50 &&
+        data.published is bool &&
+        isValidId(data.updatedBy) && data.updatedBy == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll([
+          'title',
+          'organization',
+          'order',
+          'published',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title',
+          'organization',
+          'order',
+          'published',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.organization is string && data.organization.size() >= 1 && data.organization.size() <= 160 &&
+        data.order is int && data.order >= 0 && data.order <= 100 &&
+        data.published is bool &&
+        isValidId(data.updatedBy) && data.updatedBy == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['role', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['role', 'addedBy', 'createdAt']) &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 20 && data.role == 'admin' &&
+        isValidId(data.addedBy) && data.addedBy == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    // ---------- Collection Rules ----------
+
+    // Singleton public portfolio profile & social links (docId == 'main')
+    match /site_content/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(docId) &&
+        docId == 'main' &&
+        isValidSiteContent(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(docId) &&
+        docId == 'main' &&
+        isValidSiteContent(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'linkedinUrl',
+            'githubUrl',
+            'instagramUrl',
+            'updatedBy',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'shortTitle',
+            'location',
+            'institution',
+            'contactEmail',
+            'aboutHeadline',
+            'aboutBio',
+            'publicationTitle',
+            'publicationCredit',
+            'linkedinUrl',
+            'githubUrl',
+            'instagramUrl',
+            'updatedBy',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    // Portfolio projects (public sees published only; verified admins manage all)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && ((resource != null && existing().published == true) || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'navLabel',
+          'title',
+          'meta',
+          'order',
+          'published',
+          'updatedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isAdmin();
+    }
+
+    // Portfolio experiences & certifications (public sees published only; verified admins manage all)
+    match /experiences/{experienceId} {
+      allow get: if isValidId(experienceId) && ((resource != null && existing().published == true) || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(experienceId) &&
+        isValidExperience(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(experienceId) &&
+        isValidExperience(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'organization',
+          'order',
+          'published',
+          'updatedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(experienceId) &&
+        isAdmin();
+    }
+
+    // Trusted RBAC admin registry (strictly admin-managed; prevents self-escalation)
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        (request.auth.uid == adminUid || isAdmin());
+
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminMember(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        adminUid != request.auth.uid &&
+        isAdmin();
+    }
+  }
+}
