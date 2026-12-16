@@ -155,9 +155,18 @@ export async function fetchPortfolioSnapshot(): Promise<PortfolioSnapshot> {
             ? data.publicationCredit
             : PUBLICATION.credit,
         socialLinks: {
-          linkedin: typeof data.linkedinUrl === 'string' ? data.linkedinUrl : '',
-          github: typeof data.githubUrl === 'string' ? data.githubUrl : '',
-          instagram: typeof data.instagramUrl === 'string' ? data.instagramUrl : '',
+          linkedin:
+            typeof data.linkedinUrl === 'string' && data.linkedinUrl
+              ? data.linkedinUrl
+              : DEFAULT_SOCIAL_LINKS.linkedin,
+          github:
+            typeof data.githubUrl === 'string' && data.githubUrl
+              ? data.githubUrl
+              : DEFAULT_SOCIAL_LINKS.github,
+          instagram:
+            typeof data.instagramUrl === 'string' && data.instagramUrl
+              ? data.instagramUrl
+              : DEFAULT_SOCIAL_LINKS.instagram,
         },
       };
     }

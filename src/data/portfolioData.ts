@@ -59,7 +59,7 @@ export const PROFILE = {
   shortTitle: 'BTech CSE student',
   location: 'Kerala, India',
   institution: 'Vidya Academy',
-  email: 'alanvarghese2023@gmail.com',
+  email: 'alanvarghese2021@gmail.com',
   aboutHeadline: 'BTech CSE student, Kerala.',
   aboutBio:
     'Studying at Vidya Academy. I build with Python, Java and C++, and I like problems that end up as something you can run.',
@@ -221,5 +221,5 @@ export const PUBLICATION = {
 export const DEFAULT_SOCIAL_LINKS: SocialLinks = {
   instagram: '',
   linkedin: '',
-  github: '',
+  github: 'https://github.com/alan-varghese-git',
 };
