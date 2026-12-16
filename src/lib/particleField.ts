@@ -183,7 +183,7 @@ export function createParticleField(opts: ParticleFieldOptions): ParticleFieldCo
     window.matchMedia('(pointer: coarse)').matches;
 
   const isMobileScreen = window.innerWidth < 700;
-  const N = isMobileScreen ? (isTouch ? 4600 : 5600) : window.innerWidth < 1200 ? 14000 : 18000;
+  const N = isMobileScreen ? (isTouch ? 7200 : 8400) : window.innerWidth < 1200 ? 14000 : 18000;
 
   const particles: Particle[] = [];
   const bands: Particle[][] = [[], [], [], []];
@@ -772,9 +772,10 @@ export function createParticleField(opts: ParticleFieldOptions): ParticleFieldCo
     const cy = usableH / 2 + (calm ? 0 : Math.sin(time * 0.0008) * 6);
     const persp = Math.min(W, usableH) * 1.6;
     const narrow = W < 700;
-    const fadeRx = narrow ? 168 : 270;
-    const fadeRy = narrow ? 250 : 95;
-    const fadeFloor = narrow ? 0.1 : 0.22;
+    const fadeRx = narrow ? Math.min(130, W * 0.33) : 270;
+    const fadeRy = narrow ? 64 : 95;
+    const fadeFloor = narrow ? 0.38 : 0.22;
+    const sizeScale = narrow ? 1.35 : 1;
 
     for (let b = 0; b < 4; b++) {
       const cA = BANDS[i0][b];
@@ -823,10 +824,13 @@ export function createParticleField(opts: ParticleFieldOptions): ParticleFieldCo
         const ex2 = (pt.x - cx) / fadeRx;
         const ey2 = (pt.y - cy) / fadeRy;
         const e = ex2 * ex2 + ey2 * ey2;
-        const al = (0.34 + pt.s * 0.34) * dim * (e < 1 ? fadeFloor + (1 - fadeFloor) * e : 1);
+        const fade = e < 1 ? fadeFloor + (1 - fadeFloor) * e : 1;
+        const baseAlpha = narrow ? 0.58 + pt.s * 0.42 : 0.34 + pt.s * 0.34;
+        const al = Math.min(1, baseAlpha * dim * fade);
         if (al < 0.05) continue;
         ctx.globalAlpha = al;
-        ctx.fillRect(pt.x, pt.y, pt.s, pt.s);
+        const ds = pt.s * sizeScale;
+        ctx.fillRect(pt.x, pt.y, ds, ds);
       }
     }
     ctx.globalAlpha = 1;
